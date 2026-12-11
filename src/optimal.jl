@@ -530,15 +530,19 @@ function state_precompute(S::StateSpace, cm::CountModel)
 end
 
 """
-    state_pass(S, cm, pre, costs, g; forced = nothing) -> ((calls, working), E C, E T)
+    state_pass(S, cm, pre, costs, g; forced = nothing, record = nothing) -> ((calls, working), E C, E T)
 
 One pass of alg:state exp / alg:state det / alg:state fixed. `calls[f+1]` and
 `working[f+1]` count, among the working states with f failed components, those
 at which the policy calls (repairs). `forced = (x, f) -> Bool` fixes the
-actions where calling is allowed (policy evaluation).
+actions where calling is allowed (policy evaluation). If `record` is a
+`BitVector` of length 2^n, the action of the pass at every working state x is
+written to `record[x+1]` (true = call); failed states are left untouched.
 """
-function state_pass(S::StateSpace, cm::CountModel, pre::StatePre, costs::Costs, g::Real; forced = nothing)
+function state_pass(S::StateSpace, cm::CountModel, pre::StatePre, costs::Costs, g::Real; forced = nothing,
+                    record::Union{Nothing,BitVector} = nothing)
     n = S.n; kind = cm.kind; T = cm.tables
+    record === nothing || length(record) == 1 << n || error("record must have 2^n entries")
     binf = [Float64(binomial(w, i)) for w in 0:n, i in 0:n]
     calls = zeros(Int, n + 1); working = zeros(Int, n + 1)
     pj = zeros(n + 1)
@@ -610,6 +614,7 @@ function state_pass(S::StateSpace, cm::CountModel, pre::StatePre, costs::Costs, 
             end
             working[f + 1] += 1
             calls[f + 1] += call
+            record === nothing || (record[x + 1] = call)
             curC[1, idx] = call ? c_call : c_cont
             curL[1, idx] = call ? l_call : l_cont
         end

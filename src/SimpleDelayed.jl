@@ -13,6 +13,7 @@ include("ltmc.jl")
 include("closed_forms.jl")
 include("grid.jl")
 include("optimal.jl")
+include("misspecification.jl")
 
 # systems
 export TwoTerminalSystem, ncomponents, nnodes, load_systems, get_system, parse_yeh_raw
@@ -36,5 +37,9 @@ export Costs, repair_cost, failure_cost, call_allowed, CallTables, call_tables, 
        state_calls_string, mixed_levels, rout_quantities, rout_quantities_chain, run_optimal_row, read_optimal_output,
        OPT_RATIOS, OPT_SETUPS, OPT_STATE_MAX_N, OPTIMAL_DIR, OPTIMAL_HEADER, OPTIMAL_VERSION,
        optimal_warmup
+# misspecified failure models: policy chosen under one model, evaluated under another
+export MISSPEC_DIR, MISSPEC_VERSION, MISSPEC_STATE_MAX_N, MISSPEC_COSTS, MISSPEC_OPT_HEADER,
+       MISSPEC_CROSS_HEADER, misspec_configs, misspec_pairs, misspec_groups, misspec_opt_path,
+       misspec_cross_path, count_first, run_misspec_group, read_misspec_file
 
 end # module
