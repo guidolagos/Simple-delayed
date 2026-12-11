@@ -343,7 +343,7 @@ function archive_checks()
     grid = read_grid()
     rowid = Dict((r.system, r.model, r.beta, r.delay_type, r.delay) => r.row_id for r in grid)
     maxd_r = 0.0; maxd_rx = 0.0; nbest = 0; nopt = 0; maxd_c = 0.0; npol = 0; maxd_s = 0.0; ns = 0
-    voi27 = Float64[]
+    voi27 = Float64[]; voi27_beta = String[]; voi27_type = String[]
     Lcache = Dict{Tuple{Int,Int},Tuple{Vector{Int},Matrix{Float64}}}()   # (group, config) -> (r, L[r index, ip])
     function Larch(gi, k)
         get!(Lcache, (gi, k)) do
@@ -375,7 +375,10 @@ function archive_checks()
                 npol += rr[c("count_policy")] == opt.policy[gi, k, ip]
                 gs = parse(Float64, rr[c("ltmc_state")])
                 if !isnan(gs)
-                    k >= 2 && push!(voi27, 1 - gs / parse(Float64, rr[c("ltmc_best_r")]))
+                    if k >= 2
+                        push!(voi27, 1 - gs / parse(Float64, rr[c("ltmc_best_r")]))
+                        push!(voi27_beta, b); push!(voi27_type, g.delay_type)
+                    end
                     if !isnan(opt.g_s[gi, k, ip])
                         maxd_s = max(maxd_s, abs(gs / opt.g_s[gi, k, ip] - 1)); ns += 1
                     end
@@ -395,6 +398,38 @@ function archive_checks()
         maxd_c, "; count_policy identical in ", npol, " of ", ncell, "; ltmc_state largest relative difference ", maxd_s, " (", ns, " cells)")
     say("  value of knowing which components failed, n <= 27, the 30 common-cause configurations (archive): ",
         statline("", stats(voi27)))
+    # the comparison of (A) with the value of knowing which components failed on the same cells, n <= 27
+    say("\nComparison on the same cells, n <= 27 (state-based gain from the archive; excess of (A) restricted to n <= 27)")
+    say("  ", STATS_HEAD)
+    A27 = A .& (nsys .<= 27)
+    say("  ", statline("gain state over best r", stats(voi27)))
+    say("  ", statline("(A) excess r-out-of-n", stats(sel(A27, ex_r))))
+    say("  ", statline("(A) excess count-based", stats(sel(A27, ex_c))))
+    for b in BETAS
+        say("  beta = ", bpc(b))
+        say("  ", statline("  gain state over best r", stats(voi27[voi27_beta .== b])))
+        say("  ", statline("  gain count over best r", stats(sel(A27 .& (ybeta .== b), gain_c))))
+        say("  ", statline("  (A) excess r-out-of-n", stats(sel(A27 .& (ybeta .== b), ex_r))))
+        say("  ", statline("  (A) excess count-based", stats(sel(A27 .& (ybeta .== b), ex_c))))
+    end
+    for t in DELAY_TYPES
+        say("  delay ", t)
+        say("  ", statline("  gain state over best r", stats(voi27[voi27_type .== t])))
+        say("  ", statline("  (A) excess r-out-of-n", stats(sel(A27 .& (dtype .== t), ex_r))))
+    end
+    open(joinpath(FIG_DIR, "misspec_beta27.dat"), "w") do io
+        println(io, "beta gains27_med gains27_p90 gains27_p99 gains27_max exp27_r_med exp27_r_p90 exp27_r_p99 exp27_r_max ",
+                "exp27_c_p90 exp27_c_p99 exp27_c_max gainc27_max")
+        for b in BETAS
+            v = voi27[voi27_beta .== b]; m = A27 .& (ybeta .== b)
+            er = sel(m, ex_r); ec = sel(m, ex_c)
+            vals = [quantile7(v, 0.5), quantile7(v, 0.9), quantile7(v, 0.99), maximum(v),
+                    quantile7(er, 0.5), quantile7(er, 0.9), quantile7(er, 0.99), maximum(er),
+                    quantile7(ec, 0.9), quantile7(ec, 0.99), maximum(ec), maximum(sel(m, gain_c))]
+            println(io, 100 * parse(Float64, b), " ", join((@sprintf("%.4f", 100 * x) for x in vals), " "))
+        end
+    end
+    say("wrote ", joinpath(FIG_DIR, "misspec_beta27.dat"))
 end
 ARCHIVE && archive_checks()
 
