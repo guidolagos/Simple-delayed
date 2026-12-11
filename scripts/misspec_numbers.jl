@@ -334,6 +334,19 @@ open(joinpath(FIG_DIR, "misspec_beta.dat"), "w") do io
     end
 end
 say("\nwrote ", joinpath(FIG_DIR, "misspec_beta.dat"))
+# the same on the systems with n <= 27, to set against the state-based gain of the archive (misspec_beta27.dat)
+open(joinpath(FIG_DIR, "misspec_beta_n27.dat"), "w") do io
+    println(io, "beta exp_r_med exp_r_p90 exp_r_p99 exp_r_max exp_c_med exp_c_p90 exp_c_p99 exp_c_max ",
+            "lsh_r_med lsh_r_p90 lsh_r_p99 lsh_r_max lsh_c_med lsh_c_p90 lsh_c_p99 lsh_c_max gainc_max")
+    for b in BETAS
+        q(v) = (s = stats(v); [s.med, s.p90, s.p99, s.max])
+        n27 = nsys .<= 27
+        mA = A .& (ybeta .== b) .& n27; mL = B .& (ybeta .== b) .& (xmod .== "LSh") .& (cx .!= cy) .& n27
+        vals = vcat(q(sel(mA, ex_r)), q(sel(mA, ex_c)), q(sel(mL, ex_r)), q(sel(mL, ex_c)), [maximum(sel(mA, gain_c))])
+        println(io, 100 * parse(Float64, b), " ", join((@sprintf("%.4f", 100 * v) for v in vals), " "))
+    end
+end
+say("wrote ", joinpath(FIG_DIR, "misspec_beta_n27.dat"))
 
 # ------------------------------------------------------------------------------------------
 # Checks against the archived results
