@@ -3,7 +3,8 @@
 #
 # Usage (from the repository root, with the archived results of the paper in output/ltmc and
 # output/optimal, e.g. those of Simple-delayed-v1.0.0-results.tar.gz; ~10 minutes):
-#   julia --project=. scripts/check_misspec_archive.jl
+#   julia --project=. scripts/check_misspec_archive.jl [--systems=a,b,...]
+# (--systems: only the rows of these systems; for tests)
 #
 # For every row of output/optimal (9,920 configurations x 36 cost pairs):
 # - r-out-of-n: the archived best trigger best_r, evaluated with the archived cost-free
@@ -22,6 +23,11 @@ using Printf
 function main()
     systems = load_systems()
     grid = read_grid()
+    for a in ARGS
+        startswith(a, "--systems=") || error("unknown argument $(a)")
+        keep = Set(parse.(Int, split(a[length("--systems=") + 1:end], ',')))
+        grid = filter(r -> r.system in keep, grid)
+    end
     maxr = 0.0; maxc = 0.0; nrows = 0; ncells = 0
     worst = nothing
     t0 = time()

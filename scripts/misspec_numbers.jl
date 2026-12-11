@@ -338,13 +338,13 @@ say("\nwrote ", joinpath(FIG_DIR, "misspec_beta.dat"))
 # ------------------------------------------------------------------------------------------
 # Checks against the archived results
 # ------------------------------------------------------------------------------------------
-if ARCHIVE
+function archive_checks()
     say("\nChecks against the archived results (output/ltmc, output/optimal)")
     grid = read_grid()
     rowid = Dict((r.system, r.model, r.beta, r.delay_type, r.delay) => r.row_id for r in grid)
     maxd_r = 0.0; maxd_rx = 0.0; nbest = 0; nopt = 0; maxd_c = 0.0; npol = 0; maxd_s = 0.0; ns = 0
     voi27 = Float64[]
-    Lcache = Dict{Tuple{Int,Int},Matrix{Float64}}()       # (group, config) -> L[r index, ip]
+    Lcache = Dict{Tuple{Int,Int},Tuple{Vector{Int},Matrix{Float64}}}()   # (group, config) -> (r, L[r index, ip])
     function Larch(gi, k)
         get!(Lcache, (gi, k)) do
             g = GROUPS[gi]; m, b = CFGS[k]
@@ -396,6 +396,7 @@ if ARCHIVE
     say("  value of knowing which components failed, n <= 27, the 30 common-cause configurations (archive): ",
         statline("", stats(voi27)))
 end
+ARCHIVE && archive_checks()
 
 mkpath(dirname(OUT))
 write(OUT, take!(LOG))
