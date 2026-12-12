@@ -43,6 +43,26 @@ The paper title changed in v1.0.1, to "How much is it worth to know which
 components failed? Exact costs of simple repair policies with delays under
 simultaneous failures"; the results did not change.
 
+## Misspecified failure models (v1.1.0)
+
+Version v1.1.0 of the Zenodo record (https://doi.org/10.5281/zenodo.25130012)
+keeps the two archives above unchanged and adds
+`Simple-delayed-v1.1.0-misspec-results.tar.gz`, which extracts to
+`Simple-delayed-v1.1.0-misspec-results/` with:
+
+| path | content |
+|---|---|
+| `output/misspec/` | `opt_<group>.csv` and `cross_<group>.csv` of the 320 groups (system and delay), written by `scripts/run_misspecification.jl` (README section "Misspecified failure models") |
+| `output/misspec_numbers.txt` | the numbers of the misspecification experiments in the paper, written by `scripts/misspec_numbers.jl --archive` |
+| `output/misspec_archive_check.txt` | the check that the archived optima of the archives above, evaluated under their own model with the code of v1.1.0, reproduce their costs, written by `scripts/check_misspec_archive.jl` |
+| `output/figures/misspec_*.dat` | the data of the misspecification figure and table of the paper |
+| `logs/` | Slurm logs of the runs that produced these files |
+| `SHA256SUMS` | SHA-256 checksums of all the files above |
+
+The paper title changed in v1.1.0, to "Simple repair policies with response
+delays under common-cause failures: exact costs, near-optimality and the cost of
+ignoring dependence"; the results of v1.0.0 and v1.0.1 did not change.
+
 The columns of the row files are described in the repository's `README.md`
 (sections "LTMC experiments" and "Optimal policies"). The lines starting with
 `#` record the configuration, the engine version, the largest difference

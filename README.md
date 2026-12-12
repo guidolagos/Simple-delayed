@@ -2,9 +2,9 @@
 
 Code and results of the computational experiments of the paper
 
-> G. Lagos and H. Olivero, "How much is it worth to know which components failed?
-> Exact costs of simple repair policies with delays under simultaneous
-> failures", in preparation (2026).
+> G. Lagos and H. Olivero, "Simple repair policies with response delays under
+> common-cause failures: exact costs, near-optimality and the cost of ignoring
+> dependence", in preparation (2026).
 
 The paper gives closed-form long-run mean costs of r-out-of-n repair policies
 with a delay between the call to the repair crew and the repair (an exponential
@@ -13,7 +13,9 @@ whose components fail according to a Lévy-frailty Marshall-Olkin (LFMO) model,
 which allows simultaneous failures. It also computes the optimal policies that
 observe only the number of failed components (count-based) and those that
 observe which components have failed (state-based), to measure how much an
-r-out-of-n policy loses by ignoring which components have failed.
+r-out-of-n policy loses by ignoring which components have failed. Finally, it
+measures what is lost when the policy is chosen with a failure model that
+ignores common-cause failures, or that only matches their beta factor.
 
 This repository computes, for the 20 benchmark networks of Yeh et al. (2024),
 31 failure models and 16 delays (9,920 configurations):
@@ -24,24 +26,27 @@ This repository computes, for the 20 benchmark networks of Yeh et al. (2024),
 - the best r-out-of-n policy and the optimal count-based policy for 36 cost
   pairs in all configurations, and the optimal state-based policy in the 8,928
   configurations of the 18 networks with at most 27 components (`output/optimal/`);
-- the computing times of every step (`output/benchmark/` and the row files).
+- the computing times of every step (`output/benchmark/` and the row files);
+- the excess cost of the policies chosen with a misspecified failure model
+  (`output/misspec/`; section "Misspecified failure models" below).
 
 ## Archived version and citation
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24110712.svg)](https://doi.org/10.5281/zenodo.24110712)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25130012.svg)](https://doi.org/10.5281/zenodo.25130012)
 
-Version v1.0.1 of this repository, the results that underlie the numbers of the
+Version v1.1.0 of this repository, the results that underlie the numbers of the
 paper and the data of its figures are archived together on Zenodo,
-https://doi.org/10.5281/zenodo.24110712:
+https://doi.org/10.5281/zenodo.25130012:
 
-> G. Lagos and H. Olivero, Simple-delayed: code and results for "How much is it
-> worth to know which components failed?", version v1.0.1, Zenodo, 2026.
-> https://doi.org/10.5281/zenodo.24110712
+> G. Lagos and H. Olivero, Simple-delayed: code and results for "Simple repair
+> policies with response delays under common-cause failures", version v1.1.0,
+> Zenodo, 2026. https://doi.org/10.5281/zenodo.25130012
 
-Version v1.0.1 has the same results as v1.0.0
-(https://doi.org/10.5281/zenodo.23841153, which accompanied the manuscript of
-October 2026), and adds the figure data and the value of information in cost
-units written by `scripts/paper_numbers.jl`.
+Version v1.1.0 adds the experiments with misspecified failure models and their
+results. The results of the other experiments are those of v1.0.0
+(https://doi.org/10.5281/zenodo.23841153), and v1.0.1
+(https://doi.org/10.5281/zenodo.24110712) added the figure data and the value of
+information in cost units written by `scripts/paper_numbers.jl`.
 
 If you use the code or the results, please cite the archive and the paper
 (`CITATION.cff` has the metadata). The results are not in this repository
@@ -408,7 +413,7 @@ per-state precomputation) on representative rows, after a warm-up, and writes
         --export=ALL,EXTRA="--systems=13 --delays=det:0.1 --pairs=1.0:0.1 --state-max-n=30 --out=output/benchmark/benchmark_n30.csv" \
         templates/benchmark.sbatch
 
-### Misspecified failure models (branch `misspecification`, in preparation)
+### Misspecified failure models
 
 What does it cost to set the repair policy with the wrong failure model? All models
 have Ψ(1) = 1, so the planner knows the failure rate of one component and only gets
