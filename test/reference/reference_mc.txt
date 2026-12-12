@@ -1,0 +1,24 @@
+# Monte Carlo checks of the reference implementations (200,000 cycles each), run on 2026-12-12 with
+# python3 test/reference/ltmc_reference.py --mc and python3 test/reference/optimal_reference.py --mc
+# (code of v1.0.1, mpmath 1.4.1; the CSV files they rewrite were identical to the committed ones).
+
+## ltmc_reference.py --mc
+Monte Carlo check (|z| = |closed form - MC| / SE):
+  sys 1 LFMO-C beta=0.2 exp 0.1 r=2: closed=[0.47643, 2.48476, 0.56347] mc=[0.47595, 2.48572, 0.56433] z=[0.44, 0.63, 0.89]
+  sys 1 BFR beta=0.5 insp 0.1 r=1: closed=[0.55121, 2.6565, 0.5399] mc=[0.552, 2.66009, 0.53961] z=[0.72, 1.53, 0.25]
+  sys 2 LSh beta=0.2 det 0.3 r=2: closed=[0.53115, 3.47068, 0.51222] mc=[0.52994, 3.46841, 0.51258] z=[1.08, 0.59, 0.61]
+  sys 2 LFMO-S beta=0.2 none 0 r=3: closed=[0.47883, 3.46169, 0.49238] mc=[0.4788, 3.46014, 0.49228] z=[0.03, 0.52, 0.13]
+  sys 4 LFMO-IG beta=0.5 exp 0.3 r=3: closed=[0.72192, 5.4296, 0.68561] mc=[0.72121, 5.43221, 0.68714] z=[0.71, 0.52, 1.28]
+
+## optimal_reference.py --mc
+Monte Carlo (|z| = |computed - simulated| / SE):
+  (1, 'LFMO-C', '0.2', 'exp', '0.1', '1', '0.1') count: computed 1.85075 simulated 1.84434 z=1.30
+  (1, 'LFMO-C', '0.2', 'exp', '0.1', '1', '0.1') state: computed 1.82178 simulated 1.82217 z=0.08
+  (1, 'BFR', '0.5', 'det', '0.3', '0.5', '0.05') count: computed 1.63340 simulated 1.62806 z=1.34
+  (1, 'BFR', '0.5', 'det', '0.3', '0.5', '0.05') state: computed 1.63223 simulated 1.63022 z=0.51
+  (3, 'LFMO-G', '0.2', 'insp', '0.1', '2', '0.2') count: computed 2.49639 simulated 2.50200 z=1.31
+  (3, 'LFMO-G', '0.2', 'insp', '0.1', '2', '0.2') state: computed 2.43877 simulated 2.44754 z=1.89
+  (2, 'BFR', '0.2', 'none', '0', '0.2', '0.05') count: computed 1.04746 simulated 1.04733 z=0.03
+  (2, 'BFR', '0.2', 'none', '0', '0.2', '0.05') state: computed 1.04347 simulated 1.04014 z=0.81
+  (3, 'BFR', '0.2', 'det', '0.1', '2', '0.2') count: computed 2.51975 simulated 2.52889 z=1.95
+  (3, 'BFR', '0.2', 'det', '0.1', '2', '0.2') state: computed 2.46331 simulated 2.46329 z=0.00

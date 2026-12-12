@@ -366,6 +366,14 @@ tables agree with the recursion eq:ccall exp, and that the row files contain
 exactly the closed-form values. `optimal_port.py` is a Python port of
 `src/optimal.jl` used to validate the design.
 
+Archived results vs reference values: `test/reference/compare_archive.py`
+compares the row files of the results archive of v1.0.0 (Zenodo) with
+`ltmc_reference.csv` and `optimal_reference.csv`, whose cases are all cells of
+the grid, and collects the engine checks of all row files; its output is
+`test/reference/archive_check.txt`. The Monte Carlo checks of both reference
+scripts (`--mc`) are recorded in `test/reference/reference_mc.txt`. These are
+the numbers of the paragraph "Verification" of appendix app:setup of the paper.
+
 ### Run on the cluster
 
 Sizes: n ≤ 14: 12 systems, 5,952 rows; n = 21: systems 7 and 16 (rows 2977-3472,

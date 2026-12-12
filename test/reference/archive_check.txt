@@ -1,0 +1,5 @@
+# compare_archive.py; archive folder: Simple-delayed-v1.0.0-results
+ltmc: 9920 row files, without engine check 0, max engine_check_prob 3.3306690738754696e-15, max engine_check_rel 3.486746078561845e-15
+optimal: 9920 row files, without engine check 0, max engine_check_prob 1.9539925233402755e-14, max engine_check_rel 3.486746078561845e-15
+ltmc_reference.csv: 43 configurations, 960 values, missing triggers 0, max relative difference 2.19e-16
+optimal_reference.csv: 64 cases (systems [1, 2, 3]), missing 0, same best r 64, same count-based policy 64, max relative difference ltmc_best_r 3.75e-16, ltmc_count 3.75e-16, ltmc_state 4.14e-16
