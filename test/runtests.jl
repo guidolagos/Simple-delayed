@@ -632,4 +632,6 @@ end
         # warm-up leaves nothing behind and returns a time
         @test optimal_warmup(systems; state_max_n = 14) > 0
     end
+
+    include("misspec_tests.jl")
 end

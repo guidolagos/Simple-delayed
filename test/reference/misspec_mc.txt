@@ -1,0 +1,4 @@
+# Monte Carlo checks of test/reference/misspec_reference.py --mc (400,000 cycles per policy; run 2026-12-10)
+(3, 'none', '0', 5, ('Exp', '0'), ('BFR', '0.2'), 'count'): planner's policy under truth computed 0.582806 simulated 0.582900 (SE 0.001368, z = 0.07); true optimum computed 0.493690 simulated 0.491520 (SE 0.001275, z = 1.70); excess computed 18.0509%, simulated 18.5914%
+(3, 'det', '0.01', 1, ('Exp', '0'), ('BFR', '0.2'), 'state'): planner's policy under truth computed 0.494617 simulated 0.495561 (SE 0.001271, z = 0.74); true optimum computed 0.410395 simulated 0.411222 (SE 0.001268, z = 0.65); excess computed 20.5222%, simulated 20.5093%
+(3, 'insp', '0.01', 1, ('BFR', '0.2'), ('LSh', '0.2'), 'state'): planner's policy under truth computed 0.540482 simulated 0.539028 (SE 0.001844, z = 0.79); true optimum computed 0.385039 simulated 0.383465 (SE 0.001105, z = 1.42); excess computed 40.3707%, simulated 40.5677%

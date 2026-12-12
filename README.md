@@ -408,6 +408,49 @@ per-state precomputation) on representative rows, after a warm-up, and writes
         --export=ALL,EXTRA="--systems=13 --delays=det:0.1 --pairs=1.0:0.1 --state-max-n=30 --out=output/benchmark/benchmark_n30.csv" \
         templates/benchmark.sbatch
 
+### Misspecified failure models (branch `misspecification`, in preparation)
+
+What does it cost to set the repair policy with the wrong failure model? All models
+have Ψ(1) = 1, so the planner knows the failure rate of one component and only gets
+the dependence between failures wrong. For each system and delay (a *group*: 320 in
+all) and each of the 36 cost pairs with c_set/c_sys > 0, `src/misspecification.jl`
+chooses a policy under a planner model X and evaluates it under a true model Y, in
+three classes: the best r-out-of-n policy, the optimal count-based policy (its action
+at every reachable count, also those that X never reaches) and, for the systems with
+n ≤ 22, the optimal state-based policy. The pairs (X, Y) are: (A) [Exp] against each
+other model and β; (B) the 6 × 6 models with the same β; (C) each model against
+itself with another β (r-out-of-n and count-based only). Each group writes
+`output/misspec/opt_<group>.csv` (the optima of the 31 configurations) and
+`cross_<group>.csv` (331 pairs × 36 cost pairs), and checks that the policy of a
+model evaluated under the same model reproduces its optimum.
+
+    # pilots: system 1 (16 groups, minutes), system 13 (n = 30, count-based only), one group with n = 22
+    sbatch --job-name=ms-pilot1 --array=1 --mem=2G --time=00:30:00 \
+        --export=ALL,NMIN=1,NMAX=30,NCHUNKS=1,EXTRA="--systems=1" templates/misspec.sbatch
+    sbatch --job-name=ms-pilot13 --array=1 --mem=2G --time=00:30:00 \
+        --export=ALL,NMIN=1,NMAX=30,NCHUNKS=1,EXTRA="--systems=13" templates/misspec.sbatch
+    sbatch --job-name=ms-pilot22 --array=1 --mem=4G --time=12:00:00 \
+        --export=ALL,NMIN=1,NMAX=30,NCHUNKS=1,EXTRA="--groups=281:281 --verbose" templates/misspec.sbatch
+    # production (finished groups, including the pilots, are skipped)
+    sbatch --job-name=ms-small --array=1-20 --mem=2G --time=02:00:00 \
+        --export=ALL,NMIN=1,NMAX=14,NCHUNKS=20 templates/misspec.sbatch
+    sbatch --job-name=ms-large --array=1-4 --mem=2G --time=02:00:00 \
+        --export=ALL,NMIN=24,NMAX=30,NCHUNKS=4 templates/misspec.sbatch
+    sbatch --job-name=ms-n2122 --array=1-48 --mem=4G --time=12:00:00 \
+        --export=ALL,NMIN=21,NMAX=22,NCHUNKS=48 templates/misspec.sbatch
+    # checks
+    grep -L "failed 0" logs/ms-*.out
+    ls output/misspec/cross_*.csv | wc -l                       # 320 when complete
+
+Then, with the archived results of the paper in `output/ltmc` and `output/optimal`:
+
+    julia --project=. scripts/check_misspec_archive.jl         # archived optima under their own model
+    julia --project=. scripts/misspec_numbers.jl --archive      # output/misspec_numbers.txt, output/figures/misspec_*.dat
+
+The independent mpmath reference (`test/reference/misspec_reference.py`) gives the
+values compared by `Pkg.test()` and, with `--mc`, Monte Carlo simulations of three
+cells with large excess cost.
+
 ## Layout
 - `src/` reusable code (systems, signatures, LFMO models, LTMC engine, experiment grid, optimal policies)
 - `scripts/` entry points
